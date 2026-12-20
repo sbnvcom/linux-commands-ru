@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#172438">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'">
+<title>Команды Linux</title>
+<link rel="icon" href="data:image/svg+xml;base64,@@ICON@@">
+<style>@@CSS@@</style>
+</head>
+<body>
+<header>
+ <button id="brand" title="О справочнике" aria-label="О справочнике">@@LOGO@@<span>Команды Linux</span></button>
+ <div class="top">
+  <button id="find" class="icon mobile" aria-label="Поиск по справочнику" data-icon="search"></button>
+  <button id="schoolOpen" class="desktop" data-icon="cap">Уроки<span id="schoolCount"></span></button>
+  <div id="progress"><div>Прочитано <b id="pcount"></b></div><div class="track"><div id="bar"></div></div></div>
+  <button id="type" class="icon" title="Размер текста" aria-label="Размер текста" aria-expanded="false">Аа</button>
+  <button id="theme" class="icon" title="Сменить тему" aria-label="Сменить тему"></button>
+  <button id="about" class="icon desktop" title="О книге" aria-label="О книге" data-icon="info"></button>
+ </div>
+ <div id="zoom" hidden><button class="icon" id="smaller" aria-label="Уменьшить шрифт" data-icon="minus"></button><button id="zval" title="Обычный размер"></button><button class="icon" id="bigger" aria-label="Увеличить шрифт" data-icon="plus"></button></div>
+</header>
+<div id="layout">
+<aside id="catalog" aria-label="Каталог команд">
+ <div class="tools">
+  <div class="mobile cathead"><strong>Справочник</strong><button class="icon" id="close" aria-label="Закрыть" data-icon="x"></button></div>
+  <div class="search"><span data-icon="search"></span><input id="q" type="text" inputmode="search" autocapitalize="off" autocomplete="off" aria-label="Поиск" placeholder="Команда или задача" spellcheck="false"><kbd>/</kbd><button id="clear" class="icon" hidden data-icon="x" aria-label="Очистить поиск"></button></div>
+  <nav id="modes" aria-label="Списки команд"><button data-mode="all" aria-pressed="true">Все</button><button data-mode="saved">Закладки</button><button data-mode="recent">Недавние</button></nav>
+  <div class="filter"><span data-icon="filter"></span><select id="category" aria-label="Выберите раздел"></select><span data-icon="down"></span><button id="order" class="icon" aria-label="Сортировка" title="Сортировка"></button></div>
+ </div>
+ <div id="list"></div>
+ <div class="low"><span id="amount" role="status"></span><button id="intro" data-icon="book">О книге</button></div>
+</aside>
+<main id="reading" tabindex="-1">
+ <div id="spread">
+  <article>
+   <div id="crumb"></div>
+   <div id="headline"><h1 id="title"></h1><div id="actions"><button id="mark" class="icon" data-icon="bookmark"></button><button id="done" class="icon" data-icon="check"></button></div></div>
+   <p id="desc"></p>
+   <nav id="quick" aria-label="Разделы статьи"></nav>
+   <div id="warning" hidden></div>
+   <div id="body"></div>
+   <div id="footer"></div>
+  </article>
+  <div id="rail"><nav id="jump" aria-label="В этой главе"></nav><div id="railnav"></div></div>
+ </div>
+</main>
+</div>
+<nav id="dock" class="mobile" aria-label="Навигация">
+ <button class="icon" id="prev" aria-label="Предыдущая глава" data-icon="left"></button>
+ <button id="browse" data-icon="list">Команды</button>
+ <button id="favorites" data-icon="bookmark">Закладки</button>
+ <button class="icon" id="next" aria-label="Следующая глава" data-icon="right"></button>
+</nav>
+<div id="notice" role="status" hidden></div>
+<section id="school" hidden role="dialog" aria-modal="true" aria-label="Интерактивные уроки">
+ <div class="schoolTop">
+  <button id="backBook" data-icon="left">К книге</button>
+  <div class="schoolBrand" data-icon="cap">Тренажёр</div>
+  <button id="playground" data-icon="shell">Терминал</button>
+  <button id="showLessons" data-icon="list" aria-expanded="false">Все уроки</button>
+  <button id="labTheme" class="icon" aria-label="Сменить тему"></button>
+ </div>
+ <div class="schoolLayout">
+  <div id="syllabus">
+   <div class="sTools">
+    <div class="sTotal"><b>Мои уроки</b><span id="completed"></span></div>
+    <div class="track"><div id="lessonBar"></div></div>
+    <div class="search"><span data-icon="search"></span><input id="sQuery" aria-label="Найти урок" placeholder="Найти урок" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="icon" id="sClear" data-icon="x" aria-label="Очистить" hidden></button></div>
+    <div class="sFilters"><button data-filter="all">Все</button><button data-filter="lab">Терминал</button><button data-filter="todo">Осталось</button></div>
+   </div>
+   <div id="sList"></div>
+  </div>
+  <div id="lessonScroll" tabindex="-1">
+   <div id="lessonBox">
+    <div class="lessonMeta"><button id="related" data-icon="book"></button><span id="stepInfo"></span></div>
+    <div id="steps"></div>
+    <div id="challenge"></div>
+    <div id="reply" aria-live="polite" hidden></div>
+    <div id="after" hidden><button class="primary" id="advance"></button></div>
+    <div id="safe"></div>
+   </div>
+  </div>
+ </div>
+</section>
+<noscript>Для работы справочника включите JavaScript в браузере.</noscript>
+<script id="data" type="application/json">@@JSON@@</script>
+<script>@@JS@@</script>
+</body></html>

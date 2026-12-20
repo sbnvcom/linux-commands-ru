@@ -1,0 +1,11 @@
+build/
+__pycache__/
+.venv/
+*.p12
+*.jks
+*.keystore
+*.pem
+*.key
+.env
+.env.*
+signing/
