@@ -13,7 +13,7 @@ with sync_playwright() as pw:
         page.on('pageerror',lambda e: errors.append(str(e)))
         page.on('request',lambda r:errors.append(r.url) if r.url.startswith(('http:','https:')) else None)
         page.set_default_timeout(4500)
-        page.goto(url)
+        page.goto(url+'#1')
         page.click('#mark')
         start=page.locator('#quick [data-start]' if width<1181 else '#openLesson')
         start.click()

@@ -13,10 +13,10 @@ with sync_playwright() as pw:
         page.on('pageerror',lambda e: errors.append(str(e)))
         page.on('request',lambda r:errors.append(r.url) if r.url.startswith(('http:','https:')) else None)
         page.set_default_timeout(4000)
-        page.goto(url)
+        page.goto(url+'#1')
         assert page.title().startswith('ls ·')
         page.evaluate("document.fonts.ready")
-        assert page.locator('.entry').count()==163
+        assert page.locator('.entry').count()==223
         page.click('#mark')
         page.click('#done')
         page.click('#theme')
@@ -50,7 +50,7 @@ with sync_playwright() as pw:
         page.fill('#q','htop')
         page.locator('.entry').first.click()
         assert page.title().startswith('top / htop ·')
-        page.click('#brand')
+        page.evaluate("document.getElementById('about').click()")
         page.locator('#body a[href="#164"]').click()
         assert page.title().startswith('Заключение')
         assert page.locator('#body a:not([href^="#"])').count()==0
@@ -66,7 +66,7 @@ with sync_playwright() as pw:
         page.reload()
         assert page.title().startswith('mkfs ·')
         assert page.locator('#reading').evaluate('e=>e.scrollTop')>50
-        page.evaluate('''() => {document.getElementById('reading').scrollTop=0;document.getElementById('brand').click()}''')
+        page.evaluate('''() => {document.getElementById('reading').scrollTop=0;document.getElementById('about').click()}''')
         issues=page.evaluate('''async () => {
           const bad=[];
           for(let n=1;n<=163;n++){

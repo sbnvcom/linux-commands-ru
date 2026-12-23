@@ -1,8 +1,8 @@
 # Команды Linux · Linux Commands RU
 
-**Русский** · Офлайн-справочник по командам Linux для Android и компьютера. В 163 главах собраны 383 задания с подсказками и разбором ответов. В 57 упражнениях можно вводить команды в учебном терминале, не затрагивая файлы устройства.
+**Русский** · Автономный справочник и тренажёр Linux на русском для Android и компьютера. В нём 163 главы, 60 дополнительных карточек и 48 готовых решений. Разбирайте команды по ключам, подбирайте права доступа и практикуйтесь в учебном терминале.
 
-**English** · A Russian-language Linux command guide for Android and desktop browsers. It includes 163 chapters and 383 offline exercises with hints and explanations. In 57 exercises, you can type commands in a simulated terminal without touching your device’s files.
+**English** · A Russian-language offline Linux guide and simulator for Android and desktop browsers. Explore 163 chapters, 60 quick reference cards and 48 practical recipes. Inspect command flags, calculate file permissions and practise in a simulated terminal.
 
 ## Скачать · Downloads
 
@@ -11,9 +11,11 @@
 | [Linux-RU.apk](https://github.com/sbnvcom/linux-commands-ru/releases/latest/download/Linux-RU.apk) | Установите на Android 8 или новее. · Install on Android 8 or later. |
 | [Linux-RU.html](https://github.com/sbnvcom/linux-commands-ru/releases/latest/download/Linux-RU.html) | Сохраните один файл и откройте в браузере. · Save this single file and open it in your browser. |
 
-Начните с главы `ls` и нажмите **«Начать урок»**. Поиск, закладки и уроки работают без интернета.
+## Первые шаги · Quick start
 
-Open the `ls` chapter and select **«Начать урок»** (Start lesson). Search, bookmarks and lessons work offline.
+Нажмите `ls -lah` на главной, посмотрите разбор и выберите **«В учебный терминал»**. Нажмите жёлтую стрелку. В разделе **«Практика»** есть 383 задания и ещё 8 практикумов с 37 шагами. Чтобы продолжить на другом устройстве, сохраните код в разделе **«Перенос прогресса»**. Интернет и регистрация не нужны.
+
+Select `ls -lah` on the home screen, inspect the flags, then select **«В учебный терминал»** and press the yellow arrow. **«Практика»** offers 383 exercises and 8 additional guided projects with 37 steps. Use **«Перенос прогресса»** to carry your progress to another device. No account or internet connection is required.
 
 [Использование и сборка · Build guide (RU)](GUIDE.ru.md) · [Лицензия MIT · MIT License](LICENSE)
 

@@ -3,6 +3,17 @@
 const $=id=>document.getElementById(id);
 const all=(s,root=document)=>Array.from(root.querySelectorAll(s));
 const icons={
+ home:'M3 10l9-7 9 7v10H15v-6H9v6H3Z',
+ grid:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
+ split:'M8 5L2 12l6 7 M16 5l6 7-6 7 M14 3l-4 18',
+ route:'M7 6h9a3 3 0 0 1 0 6H8a3 3 0 0 0 0 6h9 M7 6a2 2 0 1 1-4 0 2 2 0 0 1 4 0M21 18a2 2 0 1 1-4 0 2 2 0 0 1 4 0',
+ pulse:'M2 12h5l3-9 4 18 3-9h5',people:'M15 20v-2a5 5 0 0 0-5-5H8a5 5 0 0 0-5 5v2 M12.5 7a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0 M16 4q6 3 0 6M18 14q4 1 3 6',
+ box:'M3 7l9-4 9 4v10l-9 4-9-4z M3 7l9 4 9-4 M12 11v10',
+ table:'M3 4h18v16H3z M3 9h18 M3 14h18 M10 9v11',
+ cpu:'M5 5h14v14H5Z M9 9h6v6H9z M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3M19 9h3m-3 6h3',
+ swap:'M3 7h17l-4-4M21 17H4l4 4', quiz:'M4 5l2 2 4-4M13 6h8M4 13l2 2 4-4M13 14h8M4 21h16',
+ cards:'M5 3h14M3 7h18v14H3z M7 11h10M7 16h6',
+
  cap:'M2 9l10-5 10 5-10 5L2 9z M6 11v6q6 5 12 0v-6 M22 9v7',
  shell:'M4 5l7 7-7 7 M13 19h8',
  run:'M5 12h14 M12 5l7 7-7 7',
@@ -56,8 +67,9 @@ function zoom(show){$('zoom').hidden=!show;$('type').setAttribute('aria-expanded
 $('type').onclick=()=>zoom($('zoom').hidden);
 for(const [id,d] of [['smaller',-1],['bigger',1],['zval',0]]) $(id).onclick=()=>{state.size=d?state.size+d:0;style();save()};
 document.addEventListener('click',e=>{if(!e.target.closest('#zoom,#type'))zoom(false)});
-function norm(s){return String(s).toLowerCase().replace(/ё/g,'е').replace(/\s+/g,' ').trim()}
+const norm=Kit.norm;
 function stem(s){return s.length<5?s:s.replace(/(?:иями|ами|ого|ение|ения|ать|ить|еть|ов|ый|ой|ая|ия|ые|ом|ем|ую|ти|[уыеаяи])$/,'')}
+const extra=JSON.parse($('extra').textContent);
 const byName=new Map();
 for(const x of commands){
  x.names=x.name.split(' / ');x.names.forEach(n=>byName.set(n,x.id));
@@ -72,6 +84,7 @@ function searchScore(x,term,parts){
  if(x.names.includes(term))return 100;
  if(x.names.some(n=>n.startsWith(term)))return 90;
  if(x.name.includes(term))return 80;
+ if(term.includes(' ')&&norm(x.keys).includes(term))return 86;
  if(x.words.includes(term))return 70;
  if(parts.every(t=>x.words.includes(t)))return 60;
  if(x.full.includes(term))return 45;
@@ -86,14 +99,20 @@ function catalog(reset=false){
  $('order').innerHTML=state.alpha?'А–Я':icon('sort');$('order').disabled=recent;
  label($('order'),state.alpha?'По порядку глав':'По алфавиту');
  const entries=[];
+ const translated=term&&!byName.has(term)?Kit.layout(term):'';
+ const alt=byName.has(translated)?translated:'';
+ const firstWord=term.split(' ')[0];
  for(const x of commands){
   if(cat.value&&x.cat!==cat.value||mode!=='all'&&!state[mode].includes(x.id))continue;
-  const rate=searchScore(x,term,parts);if(rate)entries.push({x,rate})
+  const rate=alt&&x.names.includes(alt)?99:term.includes(' ')&&x.names.includes(firstWord)?95:searchScore(x,term,parts);if(rate)entries.push({x,rate})
  }
  entries.sort((a,b)=>b.rate-a.rate||(recent?state.recent.indexOf(a.x.id)-state.recent.indexOf(b.x.id):state.alpha?a.x.name.localeCompare(b.x.name):a.x.id-b.x.id));
- $('amount').textContent=entries.length===max?'Всего глав — '+max:'Найдено '+entries.length+' из '+max;
- $('list').innerHTML=entries.map(({x})=>'<button class="entry" data-go="'+x.id+'" aria-current="'+(x.id===page)+'"><strong>'+x.name+'<i>'+(state.saved.includes(x.id)?icon('bookmark'):'')+(state.done.includes(x.id)?icon('check'):'')+'</i></strong><small>'+x.desc+'</small></button>').join('')||
+ studio.rows(term,mode,cat.value,entries,state.alpha);
+ $('amount').textContent=mode==='all'&&!cat.value&&!term?'Глав '+max+' · Карточек '+extra.pocket.length:'Найдено '+entries.length;
+ const base=entries.map(({x,html})=>html||'<button class="entry" data-go="'+x.id+'" aria-current="'+(!studio.active()&&x.id===page)+'"><strong>'+x.name+'<i>'+(state.saved.includes(x.id)?icon('bookmark'):'')+(state.done.includes(x.id)?icon('check'):'')+'</i></strong><small>'+x.desc+'</small></button>').join('');
+ $('list').innerHTML=base||
  '<div class="empty">'+(mode==='saved'&&!state.saved.length?'Закладок пока нет. Нажмите на значок закладки рядом с названием команды.':mode==='recent'&&!state.recent.length?'Здесь будут последние открытые команды.':'Ничего не найдено. Проверьте запрос или выберите другой раздел.')+'<button id="reset">Все команды</button></div>';
+
  $('list').scrollTop=reset?0:old;
 }
 function reveal(){
@@ -107,9 +126,9 @@ q.oninput=()=>catalog(true);cat.onchange=()=>catalog(true);
 $('clear').onclick=()=>{q.value='';catalog(true);q.focus()};
 $('order').onclick=()=>{state.alpha=!state.alpha;catalog(true);save()};
 all('[data-mode]').forEach(e=>e.onclick=()=>filter(e.dataset.mode));
-function closeList(){document.body.classList.remove('catalog');q.blur();if(mobile.matches)reader.scrollTop=restore;section()}
+function closeList(){document.body.classList.remove('catalog');q.blur();if(mobile.matches){if(studio.active())$('studio').scrollTop=restore;else reader.scrollTop=restore;}section()}
 function list(m,search){
- if(!document.body.classList.contains('catalog'))restore=reader.scrollTop;
+ if(!document.body.classList.contains('catalog'))restore=studio.active()?$('studio').scrollTop:reader.scrollTop;
  if(m!==null){cat.value='';q.value='';mode=m}
  if(mobile.matches){document.body.classList.add('catalog');$('up').hidden=true}
  catalog(true);if(!search)reveal();
@@ -124,8 +143,7 @@ function sync(){
  $('mark').setAttribute('aria-pressed',String(star));label($('mark'),star?'Убрать из закладок':'Добавить в закладки');
  $('done').setAttribute('aria-pressed',String(seen));label($('done'),seen?'Снять отметку о прочтении':'Отметить прочитанным');
  $('pcount').textContent=state.done.length+' из '+max;$('bar').style.width=(100*state.done.length/max)+'%';
- $('prev').disabled=page===0;$('next').disabled=page===max+1;
- $('railnav').innerHTML='<button class="icon" aria-label="Предыдущая глава" data-go="'+(page-1)+'" '+(page===0?'disabled':'')+'>'+icon('left')+'</button><span>'+(isCmd?page+' из '+max:'')+'</span><button class="icon" aria-label="Следующая глава" data-go="'+(page+1)+'" '+(page>max?'disabled':'')+'>'+icon('right')+'</button>';
+ $('railnav').innerHTML='<button id="prev" class="icon" aria-label="Предыдущая глава" data-go="'+(page-1)+'" '+(page===0?'disabled':'')+'>'+icon('left')+'</button><span>'+(isCmd?page+' из '+max:'')+'</span><button id="next" class="icon" aria-label="Следующая глава" data-go="'+(page+1)+'" '+(page>max?'disabled':'')+'>'+icon('right')+'</button>';
  $('footer').innerHTML=(page?'<button data-go="'+(page-1)+'">'+icon('left')+'<b>'+book[page-1].name+'</b></button>':'')+(isCmd?'<button class="finish" id="finish">'+icon('check')+(seen?'Прочитано':'Отметить прочитанным')+'</button>':'')+(page<=max?'<button data-go="'+(page+1)+'"><b>'+book[page+1].name+'</b>'+icon('right')+'</button>':'<button data-go="0">К началу книги</button>');
  if(isCmd)$('finish').onclick=()=>toggle('done');
 }
@@ -136,7 +154,7 @@ function toggle(k){
 }
 $('mark').onclick=()=>toggle('saved');$('done').onclick=()=>toggle('done');
 function section(){
- $('up').hidden=reader.scrollTop<620||document.body.classList.contains('catalog');
+ $('up').hidden=studio.active()||reader.scrollTop<620||document.body.classList.contains('catalog');
  let pos=-1;
  const top=reader.getBoundingClientRect().top;
  heads.forEach((h,i)=>{if(h.getBoundingClientRect().top<=top+90)pos=i});
@@ -144,13 +162,13 @@ function section(){
  pos=Math.max(0,pos);
  if(active!==pos){active=pos;all('#jump button').forEach((b,i)=>b.classList.toggle('here',i===active))}
 }
-function record(){if(document.body.classList.contains('catalog'))return;state.page=page;state.y=reader.scrollTop;save()}
+function record(){if(document.body.classList.contains('catalog')||studio.active())return;state.page=page;state.y=reader.scrollTop;save()}
 reader.onscroll=()=>{section();clearTimeout(scrollTimer);scrollTimer=setTimeout(record,180)};
 window.addEventListener('pagehide',record);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)record()});
 function render(n,offset=0){
  if(!book[n])return;
- closeList();page=n;const x=book[n],isCmd=n>0&&n<=max;
+ closeList();studio.hide();page=n;const x=book[n],isCmd=n>0&&n<=max;
  if(isCmd)state.recent=[n].concat(state.recent.filter(i=>i!==n)).slice(0,30);
  document.title=x.name+' · Команды Linux';
  $('crumb').innerHTML=icon(isCmd?'folder':'book')+(isCmd?x.cat:'101 Linux Commands · 0.139.0');
@@ -164,6 +182,9 @@ function render(n,offset=0){
   const art=code&&/language-(train|red|green)/.exec(code.className);
   const box=document.createElement('div');box.className=art?'block out tty '+art[1]:output?'block out':'block cmd';
   pre.parentNode.insertBefore(box,pre);box.appendChild(pre);
+  if(!output&&!art&&code.textContent.trim().length<500&&!code.textContent.trim().includes('\n')&&!code.textContent.includes('[OPTIONS]')){
+   box.classList.add('canExplain');box.insertAdjacentHTML('beforeend','<button class="icon decode" title="Разобрать команду" aria-label="Разобрать команду">'+icon('split')+'</button>')
+  }
   if(!output&&!art)box.insertAdjacentHTML('beforeend','<button class="icon copy" title="Копировать" aria-label="Копировать">'+icon('copy')+'</button>');
  });
  all('table',$('body')).forEach(t=>{
@@ -196,13 +217,12 @@ function render(n,offset=0){
 }
 function go(n){
  if(!book[n])return;
- if(n!==page){
-  try{history.replaceState({id:page,y:document.body.classList.contains('catalog')?restore:reader.scrollTop},'');history.pushState({id:n,y:0},'','#'+n)}catch(e){}
+ if(n!==page||studio.active()){
+  try{snapshot();history.pushState({id:n,y:0},'','#'+n)}catch(e){}
  }
- render(n);
+ render(n,studio.active()&&n===state.page?state.y||0:0);
 }
-$('about').onclick=$('brand').onclick=$('intro').onclick=()=>go(0);
-$('prev').onclick=()=>go(page-1);$('next').onclick=()=>go(page+1);
+$('about').onclick=$('intro').onclick=()=>go(0);$('brand').onclick=()=>studio.home();
 async function copy(btn){
  const code=btn.parentNode.querySelector('code'),s=code.textContent.replace(/\n$/,'');let success=false;
  try{await navigator.clipboard.writeText(s);success=true}catch(e){}
@@ -223,25 +243,37 @@ document.addEventListener('click',e=>{
  else go(Number(b.dataset.go))
 });
 $('actions').insertAdjacentHTML('afterbegin','<button class="startLesson" id="openLesson" data-start></button>');
-const school=setupLessons({$,all,icon,book,state,save,enabled:()=>enabled,go,current:()=>page,commands,label});
+function snapshot(){
+ const y=document.body.classList.contains('catalog')?restore:studio.active()?$('studio').scrollTop:reader.scrollTop;
+ history.replaceState(studio.active()?{view:studio.active(),y}:{id:page,y},'')
+}
+const school=setupLessons({$,all,icon,book,state,save,enabled:()=>enabled,go,current:()=>page,commands,label,resetTitle:()=>studio.afterLesson(),inStudio:()=>studio.active()});
+const studio=setupStudio({$,all,icon,book,commands,extra,state,save,enabled:()=>enabled,reader,school,catalog,closeList,snapshot,notify,searchScore,stem,sync,mobile});
 window.closePanel=function(){if(school.visible()){school.close();return true}if(!$('zoom').hidden){zoom(false);return true}if(document.body.classList.contains('catalog')){closeList();return true}return false};
 document.addEventListener('keydown',e=>{
  if(school.visible()){if(e.key==='Escape')school.close();return}
  if(e.key==='Escape'){if(!window.closePanel()){q.blur();reset()}return}
- if(e.target===q){if(e.key==='Enter'){const x=$('list').querySelector('button.entry');if(x){x.click();reader.focus()}}return}
- if(e.target===cat)return;
+ if(e.target===q){if(e.key==='Enter'){const x=$('list').querySelector('button:not(#reset)');if(x){x.click();if(!studio.active())reader.focus()}}return}
+ if(e.target.closest('input,textarea,select'))return;
  if(e.key==='/'||(e.ctrlKey&&e.code==='KeyK')){e.preventDefault();list('all',true)}
- if(!e.altKey&&!e.ctrlKey&&!e.metaKey&&!document.body.classList.contains('catalog')){
+ if(!studio.active()&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&!document.body.classList.contains('catalog')){
   if(e.key==='ArrowRight')go(page+1);if(e.key==='ArrowLeft')go(page-1)
  }
 });
-window.addEventListener('popstate',e=>{const x=e.state||{};if(school.pop(x))return;render(x.id===undefined?Number(location.hash.slice(1))||1:x.id,x.y||0)});
+window.addEventListener('popstate',e=>{const x=e.state||{};if(school.pop(x))return;const hash=location.hash.slice(1);if(x.view||studio.valid(hash)){studio.open(x.view||hash,true,x.y);return}render(x.id===undefined?Number(location.hash.slice(1))||1:x.id,x.y||0)});
 mobile.addListener(()=>{closeList();style();reveal()});
 style();
 const first=/^#\d+$/.test(location.hash)&&book[Number(location.hash.slice(1))]?Number(location.hash.slice(1)):(Number.isInteger(state.page)&&book[state.page]?state.page:1);
 const oldY=first===state.page&&Number.isFinite(state.y)?state.y:0;
 try{history.replaceState({id:first,y:oldY},'')}catch(e){}
+const desired=location.hash.slice(1),startInStudio=studio.valid(desired)?desired:!desired?'home':'';
+const previous=[state.page,state.y,state.recent];
 render(first,oldY);
+if(startInStudio){
+ [state.page,state.y,state.recent]=previous;save();
+ try{history.replaceState({view:startInStudio,y:0},'')}catch(e){}
+ studio.open(startInStudio,true)
+}
 if(/^#lesson-\d+$/.test(location.hash))school.direct();
-if(oldY&&document.fonts)document.fonts.ready.then(()=>{if(page===first)reader.scrollTop=oldY});
+if(!startInStudio&&oldY&&document.fonts)document.fonts.ready.then(()=>{if(page===first)reader.scrollTop=oldY});
 })();

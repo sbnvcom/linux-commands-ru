@@ -1,4 +1,4 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="ru.linuxbook.offline" android:versionCode="13903" android:versionName="0.139.0-ru.3">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="ru.linuxbook.offline" android:versionCode="13904" android:versionName="0.139.0-ru.4">
  <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35"/>
  <application android:allowBackup="false" android:label="Команды Linux" android:icon="@drawable/penguin" android:theme="@style/BookTheme" android:usesCleartextTraffic="false" android:enableOnBackInvokedCallback="true" android:supportsRtl="true">
   <activity android:name=".BookActivity" android:exported="true" android:configChanges="orientation|screenSize|smallestScreenSize|keyboardHidden|uiMode" android:windowSoftInputMode="adjustResize">

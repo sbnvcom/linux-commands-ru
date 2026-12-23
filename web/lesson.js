@@ -1,8 +1,8 @@
 'use strict';
-function setupLessons({$,all,icon,book,state,save,enabled,go,current,commands,label}){
+function setupLessons({$,all,icon,book,state,save,enabled,go,current,commands,label,resetTitle,inStudio}){
  const screen=$('school'),scroll=$('lessonScroll'),stage=$('challenge'),reply=$('reply'),query=$('sQuery');
  const narrow=matchMedia('(max-width:800px)'),digits=n=>Number.isInteger(n)&&n>=1&&n<=commands.length;
- let id=1,step=0,filter='all',answered=false,from=null,free=false,play=null,finishTo=0,hasEntry=false;
+ let id=1,step=0,filter='all',answered=false,from=null,free=false,play=null,finishTo=0,hasEntry=false,directFree=false;
  const progress={};
  const visible=()=>!screen.hidden, length=x=>x.labs.length+x.tasks.length;
  for(const x of commands){
@@ -69,6 +69,7 @@ function setupLessons({$,all,icon,book,state,save,enabled,go,current,commands,la
  }
  function open(n,push,list){
   if(!digits(n))return;
+  $('backBook').innerHTML=icon('left')+(inStudio()?'Назад':'К книге');
   from=document.activeElement;free=false;play=null;finishTo=0;
   query.value='';filter='all';id=n;
   if(push)navigation(true);
@@ -77,7 +78,7 @@ function setupLessons({$,all,icon,book,state,save,enabled,go,current,commands,la
  }
  function switchLesson(n,replace=true){
   if(!digits(n))return;
-  free=false;id=n;state.lastLesson=n;save();if(replace)navigation(false);
+  directFree=false;free=false;id=n;state.lastLesson=n;save();if(replace)navigation(false);
   document.title=book[n].name+' · Тренажёр Linux';
   showList(false);step=complete(book[n])?0:progress[n];total();syllabus(true);draw()
  }
@@ -85,12 +86,12 @@ function setupLessons({$,all,icon,book,state,save,enabled,go,current,commands,la
   if(!visible())return;
   play=null;free=false;screen.hidden=true;document.body.classList.remove('learning');
   stage.innerHTML='';reply.innerHTML='';document.title=book[current()].name+' · Команды Linux';
-  labels();if(from&&from.isConnected)from.focus({preventScroll:true});
-  if(finishTo){const n=finishTo;finishTo=0;if(n!==current())go(n)}
+  resetTitle();labels();if(from&&from.isConnected)from.focus({preventScroll:true});
+  if(finishTo){const n=finishTo;finishTo=0;if(n!==current()||inStudio())go(n)}
  }
  function close(force=false){
   if(!force&&narrow.matches&&screen.classList.contains('choosing')){showList(false);return}
-  if(free&&!force){togglePractice();return}
+  if(free&&!directFree&&!force){togglePractice();return}
   if(hasEntry){history.back();return}
   try{history.replaceState({id:current()},'','#'+current())}catch(e){}
   leave()
@@ -119,6 +120,7 @@ function setupLessons({$,all,icon,book,state,save,enabled,go,current,commands,la
  $('steps').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled){step=Number(b.dataset.step);draw()}};
  function togglePractice(){
   showList(false);free=!free;
+  if(!free)directFree=false;
   if(!free)step=complete(book[id])?Math.min(step,length(book[id])):progress[id];
   draw()
  }
@@ -192,6 +194,8 @@ function setupLessons({$,all,icon,book,state,save,enabled,go,current,commands,la
     b.classList.add('correct');b.firstChild.innerHTML=icon('check');
     buttons.forEach(a=>a.disabled=true);pass(row[4])
    }else{
+    const key=(id-1)*2+step-book[id].labs.length;
+    if(!state.wrong.includes(key)){state.wrong.push(key);save()}
     b.classList.add('wrong');b.firstChild.innerHTML=icon('x');b.disabled=true;
     feedback('mistake','Этот вариант не подходит. Попробуйте ещё раз или откройте главу '+esc(book[id].name)+' с помощью кнопки вверху.');
     const next=buttons.find(a=>!a.disabled);if(next)next.focus({preventScroll:true});reveal(reply)
@@ -288,5 +292,10 @@ function setupLessons({$,all,icon,book,state,save,enabled,go,current,commands,la
   const list=all('button:not(:disabled),input',screen).filter(el=>el.offsetWidth>0),ix=list.indexOf(document.activeElement);
   if(e.shiftKey&&ix<=0||!e.shiftKey&&ix===list.length-1){e.preventDefault();list[e.shiftKey?list.length-1:0].focus()}
  });
- return {visible,labels,close,pop,direct}
+ return {visible,labels,close,pop,direct,openLesson:(n,show)=>open(n||resume(),true,!!show),free:(line='',chapter)=>{
+  const prior=state.lastLesson;
+  open(digits(chapter)?chapter:resume(),true,false);togglePractice();directFree=true;
+  state.lastLesson=prior;save();
+  if(line)$('command').value=line
+ }}
 }

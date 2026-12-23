@@ -11,10 +11,17 @@
 </head>
 <body>
 <header>
- <button id="brand" title="О справочнике" aria-label="О справочнике">@@LOGO@@<span>Команды Linux</span></button>
+ <button id="brand" title="Главная" aria-label="Главная">@@LOGO@@<span>Команды Linux</span></button>
+ <nav id="primary" aria-label="Основное меню">
+  <button data-view="home">Главная</button>
+  <button data-view="recipes">По задачам</button>
+  <button data-view="explain">Разбор</button>
+  <button data-view="practice">Практика</button>
+ </nav>
  <div class="top">
+  <button id="favorites" class="icon mobile" aria-label="Закладки" data-icon="bookmark"></button>
   <button id="find" class="icon mobile" aria-label="Поиск по справочнику" data-icon="search"></button>
-  <button id="schoolOpen" class="desktop" data-icon="cap">Уроки<span id="schoolCount"></span></button>
+  <button id="schoolOpen" class="desktop" aria-label="Открыть уроки" data-icon="cap">Уроки<span id="schoolCount"></span></button>
   <div id="progress"><div>Прочитано <b id="pcount"></b></div><div class="track"><div id="bar"></div></div></div>
   <button id="type" class="icon" title="Размер текста" aria-label="Размер текста" aria-expanded="false">Аа</button>
   <button id="theme" class="icon" title="Сменить тему" aria-label="Сменить тему"></button>
@@ -33,6 +40,7 @@
  <div id="list"></div>
  <div class="low"><span id="amount" role="status"></span><button id="intro" data-icon="book">О книге</button></div>
 </aside>
+<main id="studio" tabindex="-1" hidden><div id="canvas"></div></main>
 <main id="reading" tabindex="-1">
  <div id="spread">
   <article>
@@ -49,11 +57,13 @@
 </main>
 </div>
 <nav id="dock" class="mobile" aria-label="Навигация">
- <button class="icon" id="prev" aria-label="Предыдущая глава" data-icon="left"></button>
- <button id="browse" data-icon="list">Команды</button>
- <button id="favorites" data-icon="bookmark">Закладки</button>
- <button class="icon" id="next" aria-label="Следующая глава" data-icon="right"></button>
+ <button data-view="home" data-icon="home">Главная</button>
+ <button id="browse" data-icon="book">Команды</button>
+ <button data-view="recipes" data-icon="grid">Задачи</button>
+ <button data-view="explain" data-icon="split">Разбор</button>
+ <button data-view="practice" data-icon="cap">Практика</button>
 </nav>
+<template id="landscape">@@ARCTIC@@</template>
 <div id="notice" role="status" hidden></div>
 <section id="school" hidden role="dialog" aria-modal="true" aria-label="Интерактивные уроки">
  <div class="schoolTop">
@@ -86,6 +96,7 @@
  </div>
 </section>
 <noscript>Для работы справочника включите JavaScript в браузере.</noscript>
+<script id="extra" type="application/json">@@EXTRA@@</script>
 <script id="data" type="application/json">@@JSON@@</script>
 <script>@@JS@@</script>
 </body></html>
